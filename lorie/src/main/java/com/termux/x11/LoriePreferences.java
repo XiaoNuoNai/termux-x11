@@ -321,9 +321,9 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
             setVisible("stylusIsMouse", stylusAvailable);
             setVisible("stylusButtonContactModifierMode", stylusAvailable);
 
-            setNoActionOptionText(findPreference("volumeDownAction"), "android volume control");
-            setNoActionOptionText(findPreference("volumeUpAction"), "android volume control");
-            setNoActionOptionText(findPreference("mediaKeysAction"), "android media control");
+            setNoActionOptionText(findPreference("volumeDownAction"), getString(R.string.lorie_action_volume_control));
+            setNoActionOptionText(findPreference("volumeUpAction"), getString(R.string.lorie_action_volume_control));
+            setNoActionOptionText(findPreference("mediaKeysAction"), getString(R.string.lorie_action_media_control));
         }
 
         private void setSummary(CharSequence key, int disabled) {
@@ -387,8 +387,10 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
             updateScreenIdleTimeoutSummary();
         }
 
-        private static String formatTimeout(long timeoutMs) {
-            return timeoutMs < 60_000 ? (timeoutMs / 1_000) + " sec" : (timeoutMs / 60_000) + " min";
+        private String formatTimeout(long timeoutMs) {
+            return timeoutMs < 60_000
+                    ? getString(R.string.lorie_time_seconds, timeoutMs / 1_000)
+                    : getString(R.string.lorie_time_minutes, timeoutMs / 60_000);
         }
 
         /** Replaces the "System" entry text with the actual system screen-off timeout it defers to. */
@@ -397,8 +399,9 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
                 return;
             ListPreference p = (ListPreference) preference;
             CharSequence[] options = p.getEntries();
-            for (int i=0; i<options.length; i++) {
-                if ("System".contentEquals(options[i]))
+            CharSequence[] values = p.getEntryValues();
+            for (int i = 0; i < options.length && i < values.length; i++) {
+                if ("system".contentEquals(values[i]))
                     options[i] = getString(R.string.lorie_pref_screenIdleTimeoutSystem, text);
             }
         }
@@ -438,9 +441,10 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
                 return;
             ListPreference p = (ListPreference) preference;
             CharSequence[] options = p.getEntries();
-            for (int i=0; i<options.length; i++) {
-                if ("no action".contentEquals(options[i]))
-                    options[i] = "no action (" + text + ")";
+            CharSequence[] values = p.getEntryValues();
+            for (int i = 0; i < options.length && i < values.length; i++) {
+                if ("no action".contentEquals(values[i]))
+                    options[i] = getString(R.string.lorie_pref_no_action_summary, text);
             }
         }
 
@@ -461,7 +465,7 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
                 if (ctx != null) {
                     ((ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE))
                             .setPrimaryClip(ClipData.newPlainText(p.getSummary(), p.getSummary()));
-                    Toast.makeText(ctx, "Copied to clipboard", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(ctx, R.string.lorie_toast_copied_to_clipboard, Toast.LENGTH_SHORT).show();
                 }
             }
 
@@ -500,7 +504,7 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
                     if (width <= 0 || height <= 0)
                         throw new NumberFormatException();
                 } catch (NumberFormatException | PatternSyntaxException ignored) {
-                    Toast.makeText(getActivity(), "Wrong resolution format", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getActivity(), R.string.lorie_toast_wrong_resolution_format, Toast.LENGTH_SHORT).show();
                     return false;
                 }
             }
@@ -513,11 +517,9 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
                     KeyInterceptor.shutdown(false);
                 if (requireContext().checkSelfPermission(WRITE_SECURE_SETTINGS) != PERMISSION_GRANTED) {
                     new AlertDialog.Builder(requireContext())
-                            .setTitle("Permission denied")
-                            .setMessage("Android requires WRITE_SECURE_SETTINGS permission to start accessibility service automatically.\n" +
-                                    "Please, launch this command using ADB:\n" +
-                                    "adb shell pm grant " + requireContext().getPackageName() + " android.permission.WRITE_SECURE_SETTINGS")
-                            .setNegativeButton("OK", null)
+                            .setTitle(R.string.lorie_dialog_permission_denied)
+                            .setMessage(getString(R.string.lorie_dialog_permission_denied_message, requireContext().getPackageName()))
+                            .setNegativeButton(android.R.string.ok, null)
                             .create()
                             .show();
                     return false;
@@ -547,16 +549,16 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
                 desc.setMovementMethod(LinkMovementMethod.getInstance());
                 new android.app.AlertDialog.Builder(getActivity())
                         .setView(view)
-                        .setTitle("Extra keys config")
-                        .setPositiveButton("OK",
+                        .setTitle(R.string.lorie_pref_extra_keys_config)
+                        .setPositiveButton(android.R.string.ok,
                                 (dialog, whichButton) -> {
                                     String text = config.getText().toString();
                                     prefs().extra_keys_config.put(!text.isEmpty() ? text : TermuxX11ExtraKeys.DEFAULT_IVALUE_EXTRA_KEYS);
                                 }
                         )
-                        .setNeutralButton("Reset",
+                        .setNeutralButton(R.string.lorie_dialog_reset,
                                 (dialog, whichButton) -> prefs().extra_keys_config.put(TermuxX11ExtraKeys.DEFAULT_IVALUE_EXTRA_KEYS))
-                        .setNegativeButton("Cancel", (dialog, whichButton) -> dialog.dismiss())
+                        .setNegativeButton(android.R.string.cancel, (dialog, whichButton) -> dialog.dismiss())
                         .create()
                         .show();
             } else super.onDisplayPreferenceDialog(preference);
